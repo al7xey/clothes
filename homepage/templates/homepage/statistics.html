@@ -24,7 +24,7 @@
     <tbody>
         {% for row in per_parameter %}
         <tr>
-            <td>{{ row.parameter_name }}</td>
+            <td>{{ row.name }}</td>
             <td>{{ row.total }}</td>
             <td>{{ row.average|default:"–" }} {% if row.average %}{{ row.unit }}{% endif %}</td>
         </tr>
@@ -35,14 +35,14 @@
 <h2 class="h4">Вещи по пользователям</h2>
 <ul>
     {% for row in items_per_user %}
-        <li>{{ row.user_name }}: {{ row.total }}</li>
+        <li>{{ row.name }}: {{ row.total }}</li>
     {% endfor %}
 </ul>
 
 <h2 class="h4">Пользователи, у которых две мерки и больше</h2>
 <ul>
     {% for row in active_users %}
-        <li>{{ row.user_name }}: {{ row.total }}</li>
+        <li>{{ row.name }}: {{ row.total }}</li>
     {% empty %}
         <li>Таких пользователей нет.</li>
     {% endfor %}

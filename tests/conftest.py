@@ -1,9 +1,15 @@
-"""Настройка Django для тестов веб-слоя."""
-import os
+"""Отдельная тестовая база с исходными данными ПР7."""
+import pytest
+from django.core.management import call_command
 
-import django
-from django.test.utils import setup_test_environment
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "sizesystem.settings")
-django.setup()
-setup_test_environment()
+@pytest.fixture(scope="session")
+def django_db_setup(django_db_setup, django_db_blocker):
+    with django_db_blocker.unblock():
+        call_command("import_pr7", verbosity=0)
+
+
+@pytest.fixture(autouse=True)
+def database_for_web_tests(request):
+    if request.module.__name__.endswith("test_web"):
+        request.getfixturevalue("db")

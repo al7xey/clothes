@@ -4,6 +4,7 @@
 
 {% block content %}
 <h1>Мерки по дате</h1>
+{% if error %}<p class="alert alert-danger">{{ error }}</p>{% endif %}
 <form method="get" class="row g-2 mb-3">
     <div class="col-auto">
         <input type="date" name="date" value="{{ date }}" class="form-control">
@@ -21,8 +22,8 @@
     <ul>
         {% for row in dates %}
             <li>
-                <a href="{% url 'measurements:by_date' %}?date={{ row.value_date }}">
-                    {{ row.value_date }}
+                <a href="{% url 'measurements:by_date' %}?date={{ row.value_date|date:"Y-m-d" }}">
+                    {{ row.value_date|date:"Y-m-d" }}
                 </a>
                 – мерок: {{ row.total }}
             </li>

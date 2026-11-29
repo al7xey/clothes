@@ -222,3 +222,46 @@ HTML больше не собирается в Python-коде: view-функц�
 - разработка API;
 - контейнеризация приложения;
 - настройка CI/CD.
+
+
+## ПР9 — переход на Django ORM
+
+Продолжение системы учёта размеров одежды, тема 334. Модели: `homepage.User`,
+`parameters.Parameter`, `measurements.Measurement`, `items.Item`. Мерка связана
+с пользователем и параметром, вещь — с владельцем. `PROTECT` запрещает удалять
+справочники с зависимыми записями. Мерка уникальна для пользователя, параметра
+и даты. Диапазон проверяется моделью, положительное значение — также базой.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py import_pr7
+python manage.py runserver
+```
+
+База `data/clothes.sqlite` — неизменяемый источник ПР7. Рабочая база ORM —
+`db.sqlite3` (не включается в Git). Повторный импорт проверяет существующие записи,
+не перезаписывая изменения. При конфликте вся транзакция откатывается.
+Для другого источника: `python manage.py import_pr7 --source путь/база.sqlite`.
+Перед переносом или изменением данных сделайте резервную копию `db.sqlite3`.
+SQL-слой `db/`, `sql/` и консольная программа сохранены для предыдущих работ.
+Веб-представления не импортируют `db.database`.
+
+На `/measurements/` доступны `q`, `date`, `user`, `parameter`, `sort`, `page`.
+Порядок: фильтрация → сортировка с дополнительным id → пагинация по 5 записей.
+Неверные фильтры показывают ошибку и пустой результат. Неверный номер страницы
+обрабатывается `Paginator.get_page()`. Ссылки сохраняют фильтры через `querystring`.
+`/statistics/` использует Count, Avg, Sum, Min, Max, annotate и aggregate;
+включает пользователей и параметры без связанных записей.
+
+Проверки:
+```powershell
+python manage.py check
+python manage.py showmigrations
+python manage.py makemigrations --check --dry-run
+python -m pytest -v
+python -m flake8 . --extend-exclude=venv
+```
+Тесты ORM используют отдельную тестовую базу и исходные данные ПР7.

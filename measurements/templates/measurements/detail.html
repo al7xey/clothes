@@ -6,10 +6,10 @@
 <div class="card">
     <div class="card-body">
         <h5 class="card-title">Мерка №{{ value.id }}</h5>
-        <p class="card-text">Пользователь: {{ value.user_name }}</p>
-        <p class="card-text">Параметр: {{ value.parameter_name }}</p>
+        <p class="card-text">Пользователь: {{ value.user.name }}</p>
+        <p class="card-text">Параметр: {{ value.parameter.name }}</p>
         <p class="card-text">
-            Значение: {{ value.amount }} {{ value.unit }}
+            Значение: {{ value.amount }} {{ value.parameter.unit }}
         </p>
         <p class="card-text">Дата: {{ value.value_date }}</p>
         <p class="card-text">

@@ -1,6 +1,11 @@
 from django.shortcuts import render
 
-from db.database import fetch_all, fetch_value
+from django.db.models import Avg, Count, Max, Min, Sum
+
+from homepage.models import User
+from items.models import Item
+from measurements.models import Measurement
+from parameters.models import Parameter
 
 
 def index(request):
@@ -9,16 +14,21 @@ def index(request):
 
 
 def statistics(request):
-    """Статистика по базе данных (COUNT и GROUP BY)."""
-    context = {
-        "users_total": fetch_value("count_users"),
-        "measurements_total": fetch_value("count_measurements"),
-        "items_total": fetch_value("count_items"),
-        "per_parameter": fetch_all("measurements_per_parameter"),
-        "items_per_user": fetch_all("items_per_user"),
-        "active_users": fetch_all("measurements_per_user", (2,)),
-    }
-    return render(request, "homepage/statistics.html", context)
+    per_parameter = Parameter.objects.annotate(
+        total=Count("measurements"), average=Avg("measurements__amount"),
+    )
+    items_per_user = User.objects.annotate(total=Count("items"))
+    active_users = User.objects.annotate(total=Count("measurements")).filter(
+        total__gte=2).order_by("-total", "name")
+    return render(request, "homepage/statistics.html", {
+        "users_total": User.objects.count(),
+        "measurements_total": Measurement.objects.count(),
+        "items_total": Item.objects.count(),
+        "per_parameter": per_parameter, "items_per_user": items_per_user,
+        "active_users": active_users,
+        "summary": Measurement.objects.aggregate(
+            minimum=Min("amount"), maximum=Max("amount"), total=Sum("amount")),
+    })
 
 
 def page_not_found(request, exception):

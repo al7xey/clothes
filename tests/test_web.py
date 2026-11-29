@@ -60,10 +60,11 @@ def test_custom_404_page(client):
 def test_custom_404_page_in_debug_mode(client):
     response = client.get("/333")
     assert response.status_code == 404
-    assert "404 – страница не найдена" in response.content.decode()
+    text = response.content.decode()
+    assert "404 – страница не найдена" in text
 
 
-# ---- ПР6: шаблоны, включение частей, пространства имён, статические файлы ----
+# ПР6: шаблоны, включение частей и статические файлы.
 
 def test_pages_use_base_template(client):
     text = client.get("/parameters/").content.decode()

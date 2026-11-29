@@ -4,7 +4,9 @@
 
 {% block content %}
 <h1>Мерки</h1>
-<p class="text-muted">Всего мерок: {{ values|length }}</p>
+<p class="text-muted">Всего мерок: {{ page_obj.paginator.count }}</p>
+{% include "measurements/includes/filters.html" %}
+{% if error %}<p class="alert alert-danger">{{ error }}</p>{% endif %}
 <ul class="list-group">
     {% for value in values %}
         {% include "measurements/includes/value_row.html" %}
@@ -12,4 +14,5 @@
         <li class="list-group-item">Мерок пока нет.</li>
     {% endfor %}
 </ul>
+{% include "includes/pagination.html" %}
 {% endblock %}
