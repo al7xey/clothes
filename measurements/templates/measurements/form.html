@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="card card-body form-card" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <div><button class="btn btn-primary">Сохранить</button>
+    <a class="btn btn-outline-secondary" href="{% url 'measurements:list' %}">К списку</a></div>
+</form>
+{% endblock %}

@@ -16,3 +16,15 @@ main {
 .size-badge {
     font-size: 0.9rem;
 }
+
+
+.form-card { max-width: 680px; }
+.item-photo { max-width: 100%; width: 420px; height: 320px; object-fit: contain; }
+label { margin-bottom: 0.3rem; }
+.errorlist { padding-left: 1.2rem; margin-bottom: 0; }
+@media (max-width: 575px) {
+    .navbar > .container { flex-wrap: wrap; }
+    .navbar-nav { flex-wrap: wrap; }
+    .display-4 { font-size: 2rem; }
+    .list-group-item { gap: 0.5rem; flex-wrap: wrap; }
+}

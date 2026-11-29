@@ -11,6 +11,7 @@
         <p class="card-text">
             Значение: {{ value.amount }} {{ value.parameter.unit }}
         </p>
+        <p class="card-text">Статус: <strong>{{ value.get_status_display }}</strong></p>
         <p class="card-text">Дата: {{ value.value_date }}</p>
         <p class="card-text">
             Проверка:
@@ -20,6 +21,8 @@
                 <span class="badge bg-danger">вне пределов</span>
             {% endif %}
         </p>
+        <a class="btn btn-primary" href="{% url 'measurements:edit' value.id %}">Редактировать</a>
+        {% if value.status != 'CANCELLED' %}<a class="btn btn-outline-danger" href="{% url 'measurements:cancel' value.id %}">Отменить мерку</a>{% endif %}
         <a href="{% url 'measurements:list' %}" class="btn btn-outline-secondary">
             ← к списку мерок
         </a>

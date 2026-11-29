@@ -1,8 +1,9 @@
-<form method="get" class="row g-2 mb-3">
-    <div class="col"><label for="q">Поиск</label><input id="q" name="q" value="{{ request.GET.q }}" class="form-control"></div>
-    <div class="col"><label for="date">Дата</label><input id="date" type="date" name="date" value="{{ request.GET.date }}" class="form-control"></div>
-    <div class="col"><label for="user">Пользователь</label><select id="user" name="user" class="form-select"><option value="">Все</option>{% for user in users %}<option value="{{ user.id }}" {% if request.GET.user == user.id|stringformat:"s" %}selected{% endif %}>{{ user.name }}</option>{% endfor %}</select></div>
-    <div class="col"><label for="parameter">Параметр</label><select id="parameter" name="parameter" class="form-select"><option value="">Все</option>{% for parameter in parameters %}<option value="{{ parameter.id }}" {% if request.GET.parameter == parameter.id|stringformat:"s" %}selected{% endif %}>{{ parameter.name }}</option>{% endfor %}</select></div>
-    <div class="col"><label for="sort">Порядок</label><select id="sort" name="sort" class="form-select"><option value="date">Новые сначала</option><option value="oldest" {% if request.GET.sort == 'oldest' %}selected{% endif %}>Старые сначала</option><option value="user" {% if request.GET.sort == 'user' %}selected{% endif %}>По имени</option><option value="parameter" {% if request.GET.sort == 'parameter' %}selected{% endif %}>По параметру</option><option value="amount" {% if request.GET.sort == 'amount' %}selected{% endif %}>По значению</option></select></div>
+<form method="get" class="row g-2 mb-3" novalidate>
+    {% for field in form %}
+    <div class="col-12 col-md-4 col-lg-2">
+        {{ field.label_tag }} {{ field }}
+        {% for error in field.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
     <div class="col-12"><button class="btn btn-primary">Найти</button> <a href="{% url 'measurements:list' %}">Сбросить фильтры</a></div>
 </form>

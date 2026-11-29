@@ -7,6 +7,8 @@ from models.items import Item as SizeHelper
 
 
 class Item(models.Model):
+    image = models.ImageField("Фотография", upload_to="items/%Y/%m/",
+                              blank=True)
     slug = models.SlugField("Адрес страницы", max_length=190, unique=True,
                             blank=True, null=True)
 

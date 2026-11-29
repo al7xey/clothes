@@ -1,12 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Статистика<h2 class="h4">Мерки по статусам</h2>
-<ul>{% for row in statuses %}<li>{{ row.status }}: {{ row.total }}</li>{% endfor %}</ul>
-<h2 class="h4">Последние актуальные мерки</h2>
-<ul>{% for row in recent %}<li>{{ row.user_name }} — {{ row.parameter_name }}: {{ row.amount }}</li>{% empty %}<li>Нет данных.</li>{% endfor %}</ul>
-<p>Минимум: {{ summary.minimum|default_if_none:"—" }}; максимум: {{ summary.maximum|default_if_none:"—" }}; сумма значений: {{ summary.total|default_if_none:"—" }}.</p>
-<p class="text-muted">Сумма дана для демонстрации ORM. Значения разных параметров не используются как единая мерка.</p>
-{% endblock %}
+{% block title %}Статистика{% endblock %}
 
 {% block content %}
 <h1>Статистика</h1>

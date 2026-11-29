@@ -1,6 +1,7 @@
 <li class="list-group-item d-flex justify-content-between">
     <a href="{% url 'measurements:detail' value.id %}">
         {{ value.user.name }}: {{ value.parameter.name }}
+        <small class="text-muted">{{ value.value_date|date:"d.m.Y" }} · {{ value.get_status_display }}</small>
     </a>
     <span class="badge bg-success">
         {{ value.amount }} {{ value.parameter.unit }}

@@ -1,11 +1,13 @@
 from datetime import date
 
+from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 
-from homepage.models import User
-from parameters.models import Parameter
+from .forms import MeasurementFilterForm, MeasurementForm
 from .models import Measurement
 
 SORT_FIELDS = {
@@ -15,43 +17,36 @@ SORT_FIELDS = {
 
 
 def measurements(request):
-    values = Measurement.objects.active().with_details()
-    error = ""
-    query = request.GET.get("q", "").strip()
-    if query:
-        values = values.filter(Q(user__name__icontains=query)
-                               | Q(parameter__name__icontains=query))
-    for key in ("user", "parameter"):
-        value = request.GET.get(key, "")
-        if value:
-            if value.isascii() and value.isdigit() and len(value) < 10:
-                values = values.filter(**{f"{key}_id": int(value)})
-            else:
-                error = "Некорректный идентификатор фильтра."
-                values = values.none()
-    selected_date = request.GET.get("date", "")
-    if selected_date:
-        try:
-            values = values.filter(
-                value_date=date.fromisoformat(selected_date))
-        except ValueError:
-            error = "Укажите дату в формате ГГГГ-ММ-ДД."
-            values = values.none()
-    sort = request.GET.get("sort", "date")
-    if sort not in SORT_FIELDS:
-        error = "Неизвестный способ сортировки."
+    form = MeasurementFilterForm(request.GET)
+    values = Measurement.objects.with_details()
+    if form.is_valid():
+        data = form.cleaned_data
+        if data["status"] == "":
+            values = values.active()
+        elif data["status"] != "all":
+            values = values.filter(status=data["status"])
+        if data["q"]:
+            values = values.filter(Q(user__name__icontains=data["q"])
+                                   | Q(parameter__name__icontains=data["q"]))
+        if data["date"]:
+            values = values.for_date(data["date"])
+        for key in ("user", "parameter"):
+            if data[key]:
+                values = values.filter(**{key: data[key]})
+        sort = data["sort"] or "date"
+    else:
         values = values.none()
-    values = values.order_by(SORT_FIELDS.get(sort, "-value_date"), "id")
-    page = Paginator(values, 5).get_page(request.GET.get("page"))
+        sort = "date"
+    page = Paginator(values.order_by(SORT_FIELDS[sort], "id"), 5).get_page(
+        request.GET.get("page"))
     return render(request, "measurements/list.html", {
-        "values": page.object_list, "page_obj": page, "error": error,
-        "users": User.objects.all(), "parameters": Parameter.objects.all(),
+        "values": page.object_list, "page_obj": page, "form": form,
     })
 
 
 def measurement_detail(request, value_id):
     value = get_object_or_404(
-        Measurement.objects.active().with_details(), pk=value_id)
+        Measurement.objects.with_details(), pk=value_id)
     return render(request, "measurements/detail.html", {"value": value})
 
 
@@ -71,3 +66,50 @@ def measurements_by_date(request):
     return render(request, "measurements/by_date.html", {
         "date": selected_date, "values": found, "dates": dates, "error": error,
     })
+
+
+@require_http_methods(["GET", "POST"])
+def measurement_create(request):
+    form = MeasurementForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                value = form.save()
+        except IntegrityError:
+            form.add_error(None, "Мерка на эту дату уже существует.")
+        else:
+            messages.success(request, "Мерка добавлена.")
+            return redirect(value)
+    return render(request, "measurements/form.html", {
+        "form": form, "title": "Добавить мерку",
+    })
+
+
+@require_http_methods(["GET", "POST"])
+def measurement_edit(request, value_id):
+    value = get_object_or_404(Measurement, pk=value_id)
+    form = MeasurementForm(
+        request.POST if request.method == "POST" else None, instance=value)
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                form.save()
+        except IntegrityError:
+            form.add_error(None, "Мерка на эту дату уже существует.")
+        else:
+            messages.success(request, "Изменения сохранены.")
+            return redirect(value)
+    return render(request, "measurements/form.html", {
+        "form": form, "title": "Редактировать мерку", "value": value,
+    })
+
+
+@require_http_methods(["GET", "POST"])
+def measurement_cancel(request, value_id):
+    value = get_object_or_404(Measurement, pk=value_id)
+    if request.method == "POST":
+        value.status = Measurement.Status.CANCELLED
+        value.save(update_fields=["status"])
+        messages.success(request, "Мерка отменена и сохранена в истории.")
+        return redirect(value)
+    return render(request, "measurements/cancel.html", {"value": value})

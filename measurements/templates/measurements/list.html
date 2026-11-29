@@ -4,6 +4,7 @@
 
 {% block content %}
 <h1>Мерки</h1>
+<a class="btn btn-success mb-3" href="{% url 'measurements:create' %}">Добавить мерку</a>
 <p class="text-muted">Всего мерок: {{ page_obj.paginator.count }}</p>
 {% include "measurements/includes/filters.html" %}
 {% if error %}<p class="alert alert-danger">{{ error }}</p>{% endif %}

@@ -7,3 +7,5 @@ __pycache__/
 .vscode/
 _tools/
 db.sqlite3
+
+media/

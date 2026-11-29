@@ -124,10 +124,15 @@ def test_templates_exist():
 # ---- ПР7: страницы, читающие данные из SQLite ----
 
 def test_statistics_page(client):
+    from measurements.models import Measurement
+    value = Measurement.objects.create(
+        user_id=1, parameter_id=1, amount=99, value_date="2026-11-01")
+    response = client.get("/statistics/")
+    assert list(response.context["recent"])[0]["id"] == value.pk
     text = client.get("/statistics/").content.decode()
-    assert "Статистика" in text
+    assert "<title>Статистика</title>" in text
     assert "Мерки по параметрам" in text
-    assert "Алексей Семенов: 2" in text
+    assert "Алексей Семенов: 3" in text
 
 
 def test_by_date_page_without_date_lists_dates(client):

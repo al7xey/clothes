@@ -4,6 +4,7 @@
 
 {% block content %}
 <h1>Вещи</h1>
+<a class="btn btn-success mb-3" href="{% url 'items:create' %}">Добавить вещь</a>
 <p class="text-muted">Всего вещей: {{ items|length }}</p>
 <ul class="list-group">
     {% for item in items %}

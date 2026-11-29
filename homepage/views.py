@@ -33,7 +33,8 @@ def statistics(request):
         "recent": Measurement.objects.active().annotate(
             user_name=F("user__name"),
             parameter_name=F("parameter__name"),
-        ).values("id", "user_name", "parameter_name", "amount")[:5],
+        ).order_by("-value_date", "-id").values(
+            "id", "user_name", "parameter_name", "amount")[:5],
         "summary": Measurement.objects.active().aggregate(
             minimum=Min("amount"), maximum=Max("amount"), total=Sum("amount")),
     })

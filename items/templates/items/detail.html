@@ -5,6 +5,7 @@
 {% block content %}
 <div class="card">
     <div class="card-body">
+        {% if item.image %}<img class="item-photo mb-3" src="{{ item.image.url }}" alt="{{ item.name }}">{% endif %}
         <h5 class="card-title">{{ item.name }}</h5>
         <p class="card-text"><strong>Владелец:</strong> {{ item.user.name }}</p>
         <p class="card-text"><strong>Размер вещи:</strong> {{ item.size }}</p>
@@ -17,6 +18,7 @@
                 <span class="badge bg-secondary">{{ fit_status }}</span>
             {% endif %}
         </p>
+        <a class="btn btn-primary" href="{% url 'items:edit' item.id %}">Редактировать</a>
         <a href="{% url 'items:list' %}" class="btn btn-outline-secondary">
             ← к списку вещей
         </a>
