@@ -1,0 +1,135 @@
+python manage.py check
+System check identified no issues (0 silenced).
+
+
+python manage.py showmigrations
+admin
+ [X] 0001_initial
+ [X] 0002_logentry_remove_auto_add
+ [X] 0003_logentry_add_action_flag_choices
+auth
+ [X] 0001_initial
+ [X] 0002_alter_permission_name_max_length
+ [X] 0003_alter_user_email_max_length
+ [X] 0004_alter_user_username_opts
+ [X] 0005_alter_user_last_login_null
+ [X] 0006_require_contenttypes_0002
+ [X] 0007_alter_validators_add_error_messages
+ [X] 0008_alter_user_username_max_length
+ [X] 0009_alter_user_last_name_max_length
+ [X] 0010_alter_group_name_max_length
+ [X] 0011_update_proxy_permissions
+ [X] 0012_alter_user_first_name_max_length
+contenttypes
+ [X] 0001_initial
+ [X] 0002_remove_content_type_name
+homepage
+ [X] 0001_initial
+items
+ [X] 0001_initial
+measurements
+ [X] 0001_initial
+parameters
+ [X] 0001_initial
+sessions
+ [X] 0001_initial
+
+
+python manage.py makemigrations --check --dry-run
+No changes detected
+
+
+python -m pytest -v --basetemp=../tmp/pytest-pr9-log
+============================= test session starts =============================
+cachedir: .pytest_cache
+django: version: 5.2.19, settings: sizesystem.settings (from ini)
+configfile: pytest.ini
+testpaths: tests
+plugins: django-4.14.0
+collecting ... collected 80 items
+
+tests/test_orm.py::test_import_can_be_repeated PASSED                    [  1%]
+tests/test_orm.py::test_related_user_is_protected PASSED                 [  2%]
+tests/test_orm.py::test_filters_and_invalid_parameters PASSED            [  3%]
+tests/test_orm.py::test_pagination_preserves_filters PASSED              [  5%]
+tests/test_orm.py::test_missing_object_uses_custom_page PASSED           [  6%]
+tests/test_db.py::test_import_fills_tables PASSED                        [  7%]
+tests/test_db.py::test_rows_accessible_by_column_name PASSED             [  8%]
+tests/test_db.py::test_foreign_keys_enforced PASSED                      [ 10%]
+tests/test_db.py::test_queries_file_has_required_kinds PASSED            [ 11%]
+tests/test_db.py::test_list_parameters PASSED                            [ 12%]
+tests/test_db.py::test_parameter_by_id_and_missing PASSED                [ 13%]
+tests/test_db.py::test_measurements_join PASSED                          [ 15%]
+tests/test_db.py::test_measurements_by_date PASSED                       [ 16%]
+tests/test_db.py::test_counts PASSED                                     [ 17%]
+tests/test_db.py::test_group_by_queries PASSED                           [ 18%]
+tests/test_db.py::test_having_filters_groups PASSED                      [ 20%]
+tests/test_db.py::test_latest_amount PASSED                              [ 21%]
+tests/test_items.py::test_recommend_size_staticmethod PASSED             [ 22%]
+tests/test_items.py::test_item_creation_str_and_suitability PASSED       [ 23%]
+tests/test_items.py::test_add_and_find_item PASSED                       [ 25%]
+tests/test_items.py::test_is_item_suitable_uses_latest_value PASSED      [ 26%]
+tests/test_items.py::test_fit_status_texts PASSED                        [ 27%]
+tests/test_items.py::test_find_item_by_id PASSED                         [ 28%]
+tests/test_parameters.py::test_parameter_creation_and_str PASSED         [ 30%]
+tests/test_parameters.py::test_is_value_valid_method PASSED              [ 31%]
+tests/test_parameters.py::test_validate_range_staticmethod PASSED        [ 32%]
+tests/test_parameters.py::test_from_data_and_to_dict_roundtrip PASSED    [ 33%]
+tests/test_parameters.py::test_add_parameter_returns_object_and_rejects_bad_range PASSED [ 35%]
+tests/test_parameters.py::test_find_filter_sort_check PASSED             [ 36%]
+tests/test_storage.py::test_missing_file_gives_empty_list PASSED         [ 37%]
+tests/test_storage.py::test_users_roundtrip_creates_objects PASSED       [ 38%]
+tests/test_storage.py::test_values_restore_links PASSED                  [ 40%]
+tests/test_storage.py::test_value_with_unknown_user_raises PASSED        [ 41%]
+tests/test_storage.py::test_items_roundtrip PASSED                       [ 42%]
+tests/test_storage.py::test_broken_json_raises_value_error PASSED        [ 43%]
+tests/test_users.py::test_user_creation_and_attributes PASSED            [ 45%]
+tests/test_users.py::test_user_str PASSED                                [ 46%]
+tests/test_users.py::test_user_from_data PASSED                          [ 47%]
+tests/test_users.py::test_add_find_get_user PASSED                       [ 48%]
+tests/test_values.py::test_value_links_objects PASSED                    [ 50%]
+tests/test_values.py::test_to_dict_stores_identifiers_only PASSED        [ 51%]
+tests/test_values.py::test_duplicate_value_forbidden PASSED              [ 52%]
+tests/test_values.py::test_out_of_range_value_rejected PASSED            [ 53%]
+tests/test_values.py::test_latest_amount_and_remove PASSED               [ 55%]
+tests/test_values.py::test_find_value_by_id PASSED                       [ 56%]
+tests/test_web.py::test_pages_open[/] PASSED                             [ 57%]
+tests/test_web.py::test_pages_open[/parameters/] PASSED                  [ 58%]
+tests/test_web.py::test_pages_open[/parameters/1/] PASSED                [ 60%]
+tests/test_web.py::test_pages_open[/measurements/] PASSED                [ 61%]
+tests/test_web.py::test_pages_open[/measurements/1/] PASSED              [ 62%]
+tests/test_web.py::test_pages_open[/items/] PASSED                       [ 63%]
+tests/test_web.py::test_pages_open[/items/1/] PASSED                     [ 65%]
+tests/test_web.py::test_missing_objects_return_404[/parameters/999/] PASSED [ 66%]
+tests/test_web.py::test_missing_objects_return_404[/measurements/999/] PASSED [ 67%]
+tests/test_web.py::test_missing_objects_return_404[/items/999/] PASSED   [ 68%]
+tests/test_web.py::test_missing_objects_return_404[/nonexistent/] PASSED [ 70%]
+tests/test_web.py::test_parameter_page_shows_data PASSED                 [ 71%]
+tests/test_web.py::test_measurement_page_shows_related_objects PASSED    [ 72%]
+tests/test_web.py::test_item_page_shows_fit_status PASSED                [ 73%]
+tests/test_web.py::test_custom_404_page PASSED                           [ 75%]
+tests/test_web.py::test_custom_404_page_in_debug_mode PASSED             [ 76%]
+tests/test_web.py::test_pages_use_base_template PASSED                   [ 77%]
+tests/test_web.py::test_navigation_links_built_by_url_names PASSED       [ 78%]
+tests/test_web.py::test_reverse_namespaced_urls[homepage:index-args0-/] PASSED [ 80%]
+tests/test_web.py::test_reverse_namespaced_urls[parameters:list-args1-/parameters/] PASSED [ 81%]
+tests/test_web.py::test_reverse_namespaced_urls[parameters:detail-args2-/parameters/2/] PASSED [ 82%]
+tests/test_web.py::test_reverse_namespaced_urls[measurements:list-args3-/measurements/] PASSED [ 83%]
+tests/test_web.py::test_reverse_namespaced_urls[measurements:detail-args4-/measurements/3/] PASSED [ 85%]
+tests/test_web.py::test_reverse_namespaced_urls[items:list-args5-/items/] PASSED [ 86%]
+tests/test_web.py::test_reverse_namespaced_urls[items:detail-args6-/items/1/] PASSED [ 87%]
+tests/test_web.py::test_list_pages_show_counts_via_length_filter PASSED  [ 88%]
+tests/test_web.py::test_list_item_rows_are_included_partials PASSED      [ 90%]
+tests/test_web.py::test_measurement_badge_depends_on_range PASSED        [ 91%]
+tests/test_web.py::test_static_files_exist PASSED                        [ 92%]
+tests/test_web.py::test_templates_exist PASSED                           [ 93%]
+tests/test_web.py::test_statistics_page PASSED                           [ 95%]
+tests/test_web.py::test_by_date_page_without_date_lists_dates PASSED     [ 96%]
+tests/test_web.py::test_by_date_page_finds_measurements PASSED           [ 97%]
+tests/test_web.py::test_by_date_page_empty_result PASSED                 [ 98%]
+tests/test_web.py::test_items_page_reads_from_database PASSED            [100%]
+
+============================= 80 passed in 1.57s ==============================
+
+
+python -m flake8 . --extend-exclude=venv

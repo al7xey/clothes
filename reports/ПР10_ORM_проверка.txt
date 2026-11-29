@@ -1,0 +1,12 @@
+9 objects imported automatically (use -v 2 for details).
+
+CREATE: Проверка ORM
+UPDATE: Изменённая запись
+FILTER Q: 1
+EXCLUDE: 2
+VALUES: ['Изменённая запись']
+F и GeneratedField: True
+PREFETCH: [('Алексей Семенов', 1), ('Мария Иванова', 1), ('Изменённая запись', 0)]
+DELETE: True
+Мерок: 3
+Проверочные изменения отменены транзакцией.
