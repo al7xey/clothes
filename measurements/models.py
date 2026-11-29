@@ -5,7 +5,29 @@ from django.urls import reverse
 from django.utils import timezone
 
 
+class MeasurementQuerySet(models.QuerySet):
+    def active(self):
+        return self.exclude(status=Measurement.Status.CANCELLED)
+
+    def with_details(self):
+        return self.select_related("user", "parameter")
+
+    def for_date(self, selected_date):
+        return self.filter(value_date=selected_date)
+
+
 class Measurement(models.Model):
+    class Status(models.TextChoices):
+        ACTIVE = "ACTIVE", "Актуальна"
+        CANCELLED = "CANCELLED", "Отменена"
+        COMPLETED = "COMPLETED", "Подтверждена"
+
+    status = models.CharField(
+        "Статус", max_length=10, choices=Status.choices, default=Status.ACTIVE,
+        help_text="Отменённая мерка не участвует в подборе размера.",
+    )
+    objects = MeasurementQuerySet.as_manager()
+
     user = models.ForeignKey(
         "homepage.User", on_delete=models.PROTECT,
         related_name="measurements", verbose_name="Пользователь",
@@ -27,6 +49,7 @@ class Measurement(models.Model):
                 condition=models.Q(amount__gt=0), name="positive_amount"),
             models.UniqueConstraint(
                 fields=["user", "parameter", "value_date"],
+                condition=~models.Q(status="CANCELLED"),
                 name="unique_daily_measurement"),
         ]
 

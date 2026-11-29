@@ -15,7 +15,7 @@ SORT_FIELDS = {
 
 
 def measurements(request):
-    values = Measurement.objects.select_related("user", "parameter")
+    values = Measurement.objects.active().with_details()
     error = ""
     query = request.GET.get("q", "").strip()
     if query:
@@ -51,7 +51,7 @@ def measurements(request):
 
 def measurement_detail(request, value_id):
     value = get_object_or_404(
-        Measurement.objects.select_related("user", "parameter"), pk=value_id)
+        Measurement.objects.active().with_details(), pk=value_id)
     return render(request, "measurements/detail.html", {"value": value})
 
 
@@ -61,13 +61,12 @@ def measurements_by_date(request):
     error = ""
     if selected_date:
         try:
-            found = Measurement.objects.select_related(
-                "user", "parameter").filter(
+            found = Measurement.objects.active().with_details().filter(
                     value_date=date.fromisoformat(selected_date))
         except ValueError:
             error = "Укажите корректную дату в формате ГГГГ-ММ-ДД."
             found = Measurement.objects.none()
-    dates = Measurement.objects.values("value_date").annotate(
+    dates = Measurement.objects.active().values("value_date").annotate(
         total=Count("id")).order_by("value_date")
     return render(request, "measurements/by_date.html", {
         "date": selected_date, "values": found, "dates": dates, "error": error,

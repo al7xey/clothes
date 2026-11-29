@@ -1,5 +1,5 @@
 <li class="list-group-item d-flex justify-content-between">
-    <a href="{% url 'items:detail' item.id %}">
+    <a href="{{ item.get_absolute_url }}">
         {{ item.name }} ({{ item.user.name }})
     </a>
     <span class="badge bg-secondary size-badge">размер {{ item.size }}</span>

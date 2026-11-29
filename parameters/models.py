@@ -8,6 +8,12 @@ class Parameter(models.Model):
     min_value = models.FloatField("Минимум")
     max_value = models.FloatField("Максимум")
 
+    range_width = models.GeneratedField(
+        expression=models.F("max_value") - models.F("min_value"),
+        output_field=models.FloatField(), db_persist=True,
+        verbose_name="Ширина диапазона",
+    )
+
     class Meta:
         ordering = ("id",)
         verbose_name = "параметр"

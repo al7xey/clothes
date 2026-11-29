@@ -17,3 +17,8 @@ def item_detail(request, item_id):
         "item": item, "suitable": suitable,
         "fit_status": get_fit_status(suitable),
     })
+
+
+def item_by_slug(request, slug):
+    item = get_object_or_404(Item.objects.select_related("user"), slug=slug)
+    return item_detail(request, item.pk)

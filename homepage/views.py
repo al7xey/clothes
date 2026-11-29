@@ -1,6 +1,6 @@
 from django.shortcuts import render
 
-from django.db.models import Avg, Count, Max, Min, Sum
+from django.db.models import Avg, Count, F, Max, Min, Q, Sum
 
 from homepage.models import User
 from items.models import Item
@@ -15,7 +15,9 @@ def index(request):
 
 def statistics(request):
     per_parameter = Parameter.objects.annotate(
-        total=Count("measurements"), average=Avg("measurements__amount"),
+        total=Count("measurements"),
+        average=Avg("measurements__amount", filter=~Q(
+            measurements__status=Measurement.Status.CANCELLED)),
     )
     items_per_user = User.objects.annotate(total=Count("items"))
     active_users = User.objects.annotate(total=Count("measurements")).filter(
@@ -26,7 +28,13 @@ def statistics(request):
         "items_total": Item.objects.count(),
         "per_parameter": per_parameter, "items_per_user": items_per_user,
         "active_users": active_users,
-        "summary": Measurement.objects.aggregate(
+        "statuses": Measurement.objects.values("status").annotate(
+            total=Count("id")).order_by("status"),
+        "recent": Measurement.objects.active().annotate(
+            user_name=F("user__name"),
+            parameter_name=F("parameter__name"),
+        ).values("id", "user_name", "parameter_name", "amount")[:5],
+        "summary": Measurement.objects.active().aggregate(
             minimum=Min("amount"), maximum=Max("amount"), total=Sum("amount")),
     })
 

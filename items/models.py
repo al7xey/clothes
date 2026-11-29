@@ -1,10 +1,15 @@
 from django.db import models
 from django.urls import reverse
+from django.utils.text import slugify
+from unidecode import unidecode
 
 from models.items import Item as SizeHelper
 
 
 class Item(models.Model):
+    slug = models.SlugField("Адрес страницы", max_length=190, unique=True,
+                            blank=True, null=True)
+
     user = models.ForeignKey(
         "homepage.User", on_delete=models.PROTECT,
         related_name="items", verbose_name="Владелец",
@@ -20,12 +25,22 @@ class Item(models.Model):
         verbose_name = "вещь"
         verbose_name_plural = "Вещи"
 
+    def save(self, *args, **kwargs):
+        # id делает адрес уникальным даже у вещей с одинаковым названием.
+        if not self.slug:
+            super().save(*args, **kwargs)
+            self.slug = f"{slugify(unidecode(self.name)) or 'item'}-{self.pk}"
+            super().save(update_fields=["slug"])
+        else:
+            super().save(*args, **kwargs)
+
     def get_absolute_url(self):
-        return reverse("items:detail", args=[self.pk])
+        return reverse("items:by_slug", args=[self.slug])
 
     def fit_status(self):
         # При одинаковой дате выбираем последнюю добавленную мерку.
-        chest = self.user.measurements.filter(parameter_id=1).order_by(
+        chest = self.user.measurements.active().filter(
+            parameter_id=1).order_by(
             "-value_date", "-id").first()
         if chest is None:
             return None
