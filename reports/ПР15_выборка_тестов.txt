@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.7.0 -- C:\Users\Алексей\clothes\venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 5.2.18, settings: sizesystem.settings (from ini)
+rootdir: C:\Users\Алексей\.codex\worktrees\practice-13-15\clothes
+configfile: pytest.ini
+testpaths: tests, homepage/tests, parameters/tests, measurements/tests, items/tests, users/tests
+plugins: platformdirs-4.14.10, django-4.14.0
+collecting ... collected 180 items / 169 deselected / 11 selected
+
+measurements/tests/test_access.py::test_list_never_contains_foreign_records[query0] PASSED [  9%]
+measurements/tests/test_access.py::test_list_never_contains_foreign_records[query1] PASSED [ 18%]
+measurements/tests/test_access.py::test_list_never_contains_foreign_records[query2] PASSED [ 27%]
+measurements/tests/test_access.py::test_list_never_contains_foreign_records[query3] PASSED [ 36%]
+measurements/tests/test_access.py::test_list_never_contains_foreign_records[query4] PASSED [ 45%]
+measurements/tests/test_access.py::test_list_never_contains_foreign_records[query5] PASSED [ 54%]
+items/tests/test_access.py::test_slug_is_also_owner_scoped PASSED        [ 63%]
+items/tests/test_access.py::test_create_ignores_submitted_owner PASSED   [ 72%]
+items/tests/test_access.py::test_edit_cannot_transfer_ownership PASSED   [ 81%]
+users/tests/test_flows.py::test_owner_is_assigned_by_server PASSED       [ 90%]
+tests/test_db.py::test_foreign_keys_enforced PASSED                      [100%]
+
+===================== 11 passed, 169 deselected in 1.23s ======================

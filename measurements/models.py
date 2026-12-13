@@ -10,6 +10,12 @@ class MeasurementQuerySet(models.QuerySet):
     def active(self):
         return self.exclude(status=Measurement.Status.CANCELLED)
 
+    def cancelled(self):
+        return self.filter(status=Measurement.Status.CANCELLED)
+
+    def completed(self):
+        return self.filter(status=Measurement.Status.COMPLETED)
+
     def with_details(self):
         return self.select_related("user", "parameter")
 

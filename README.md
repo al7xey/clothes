@@ -219,3 +219,36 @@ python manage.py runserver
 Для локального запуска есть учебный SECRET_KEY; собственный задаётся
 переменной `DJANGO_SECRET_KEY`. Путь отдельной базы можно задать через
 `DJANGO_DB_PATH`. База, файлы загрузок, окружение и письма не коммитятся.
+
+
+## ПР15. Автоматизированные тесты
+
+Общие фикстуры находятся в корневом `conftest.py`. Тесты распределены по
+`homepage/tests`, `parameters/tests`, `measurements/tests`, `items/tests`,
+`users/tests`; прежние проверки ПР1–ПР11 остаются в `tests/`.
+В `pytest.ini` перечислены все каталоги, модуль настроек и шаблон имён.
+
+```powershell
+python -m pytest --collect-only -q
+python -m pytest measurements/tests -v
+python -m pytest measurements/tests/test_models.py::test_status_querysets -v
+python -m pytest -k "foreign or owner" -v
+python -m pytest -x --tb=short
+python -m pytest --lf -v
+python -m pytest -v
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python -m flake8
+```
+
+pytest-django создаёт отдельную базу и откатывает изменения между тестами.
+Исходные данные ПР7 импортируются в неё общей session-фикстурой. Проверки
+файлов используют временный MEDIA_ROOT, почты — locmem или временную
+папку. Основная db.sqlite3 не используется для тестовых изменений.
+
+Есть параметризация неправильного ввода, проверки CSRF, двух владельцев,
+прямых URL, подмены владельца в POST, групп, профиля и сброса пароля по
+одноразовому токену. Для QuerySet добавлены `cancelled()` и `completed()`;
+`active()` по-прежнему включает актуальные и подтверждённые мерки.
+Первый неудачный запуск нового теста и повторная проверка сохранены в
+reports/ПР15_ошибка_до_исправления.txt и ПР15_повторная_проверка.txt.

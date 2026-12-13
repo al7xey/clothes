@@ -228,3 +228,55 @@ def test_groups_and_individual_permission(client, account):
     assert client.get(url).status_code == 200
     account.user_permissions.remove(permission)
     assert client.get(url).status_code == 403
+
+
+@pytest.mark.parametrize(
+    "url", ["/users/register/", "/users/login/", "/users/password/reset/"]
+)
+def test_account_forms_have_csrf(url):
+    strict = Client(enforce_csrf_checks=True)
+    assert strict.post(url, {}).status_code == 403
+
+
+def test_reset_writes_real_file(guest, account, settings, tmp_path):
+    settings.EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+    settings.EMAIL_FILE_PATH = tmp_path
+    guest.post(reverse("users:password_reset"), {"email": account.email})
+    files = list(tmp_path.iterdir())
+    assert len(files) == 1
+    message = files[0].read_text(encoding="utf-8")
+    assert account.email in message
+    assert "/users/password/reset/" in message
+
+
+def test_bad_reset_token(guest):
+    response = guest.get(
+        reverse("users:password_reset_confirm", args=["MQ", "invalid-token"])
+    )
+    assert response.status_code == 200 and not response.context["validlink"]
+
+
+def test_profile_rejects_other_accounts_email(guest, account, owner):
+    guest.force_login(account)
+    response = guest.post(
+        reverse("users:profile_edit"),
+        {"name": "Новое имя", "email": owner.email.upper()},
+    )
+    assert "email" in response.context["form"].errors
+    account.refresh_from_db()
+    assert account.email == "student@example.org"
+
+
+def test_wrong_old_password_does_not_change_password(guest, account):
+    guest.force_login(account)
+    response = guest.post(
+        reverse("users:password_change"),
+        {
+            "old_password": "wrong",
+            "new_password1": PASSWORD + "4",
+            "new_password2": PASSWORD + "4",
+        },
+    )
+    assert "old_password" in response.context["form"].errors
+    account.refresh_from_db()
+    assert account.check_password(PASSWORD)
