@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Мерки{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 
 {% block content %}
 <h1>Мерки</h1>
 <a class="btn btn-success mb-3" href="{% url 'measurements:create' %}">Добавить мерку</a>
 <p class="text-muted">Всего мерок: {{ page_obj.paginator.count }}</p>
+<p>Актуальных мерок: {{ active_count }}</p>
 {% include "measurements/includes/filters.html" %}
 {% if error %}<p class="alert alert-danger">{{ error }}</p>{% endif %}
 <ul class="list-group">

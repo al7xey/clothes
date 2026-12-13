@@ -1,12 +1,13 @@
 from datetime import date
 
 from django.contrib import messages
-from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
+from sizesystem.mixins import DataMixin
 from .forms import MeasurementFilterForm, MeasurementForm
 from .models import Measurement
 
@@ -16,11 +17,20 @@ SORT_FIELDS = {
 }
 
 
-def measurements(request):
-    form = MeasurementFilterForm(request.GET)
-    values = Measurement.objects.with_details()
-    if form.is_valid():
-        data = form.cleaned_data
+class MeasurementListView(DataMixin, ListView):
+    model = Measurement
+    template_name = "measurements/list.html"
+    context_object_name = "values"
+    title_page = "Мерки"
+    allow_empty = True
+    ordering = ("-value_date", "id")
+
+    def get_queryset(self):
+        self.form = MeasurementFilterForm(self.request.GET)
+        values = Measurement.objects.with_details()
+        if not self.form.is_valid():
+            return values.none()
+        data = self.form.cleaned_data
         if data["status"] == "":
             values = values.active()
         elif data["status"] != "all":
@@ -33,21 +43,46 @@ def measurements(request):
         for key in ("user", "parameter"):
             if data[key]:
                 values = values.filter(**{key: data[key]})
-        sort = data["sort"] or "date"
-    else:
-        values = values.none()
-        sort = "date"
-    page = Paginator(values.order_by(SORT_FIELDS[sort], "id"), 5).get_page(
-        request.GET.get("page"))
-    return render(request, "measurements/list.html", {
-        "values": page.object_list, "page_obj": page, "form": form,
-    })
+        return values.order_by(SORT_FIELDS[data["sort"] or "date"], "id")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(form=self.form, active_count=(
+            Measurement.objects.active().count()))
+        return context
 
 
-def measurement_detail(request, value_id):
-    value = get_object_or_404(
-        Measurement.objects.with_details(), pk=value_id)
-    return render(request, "measurements/detail.html", {"value": value})
+class MeasurementDetailView(DataMixin, DetailView):
+    queryset = Measurement.objects.with_details()
+    template_name = "measurements/detail.html"
+    context_object_name = "value"
+    pk_url_kwarg = "value_id"
+    title_page = "Карточка мерки"
+
+
+class MeasurementSaveMixin(DataMixin):
+    model = Measurement
+    form_class = MeasurementForm
+    template_name = "measurements/form.html"
+    pk_url_kwarg = "value_id"
+
+    def form_valid(self, form):
+        try:
+            with transaction.atomic():
+                response = super().form_valid(form)
+        except IntegrityError:
+            form.add_error(None, "Мерка на эту дату уже существует.")
+            return self.form_invalid(form)
+        messages.success(self.request, "Мерка сохранена.")
+        return response
+
+
+class MeasurementCreateView(MeasurementSaveMixin, CreateView):
+    title_page = "Добавить мерку"
+
+
+class MeasurementUpdateView(MeasurementSaveMixin, UpdateView):
+    title_page = "Редактировать мерку"
 
 
 def measurements_by_date(request):
@@ -65,42 +100,6 @@ def measurements_by_date(request):
         total=Count("id")).order_by("value_date")
     return render(request, "measurements/by_date.html", {
         "date": selected_date, "values": found, "dates": dates, "error": error,
-    })
-
-
-@require_http_methods(["GET", "POST"])
-def measurement_create(request):
-    form = MeasurementForm(request.POST if request.method == "POST" else None)
-    if request.method == "POST" and form.is_valid():
-        try:
-            with transaction.atomic():
-                value = form.save()
-        except IntegrityError:
-            form.add_error(None, "Мерка на эту дату уже существует.")
-        else:
-            messages.success(request, "Мерка добавлена.")
-            return redirect(value)
-    return render(request, "measurements/form.html", {
-        "form": form, "title": "Добавить мерку",
-    })
-
-
-@require_http_methods(["GET", "POST"])
-def measurement_edit(request, value_id):
-    value = get_object_or_404(Measurement, pk=value_id)
-    form = MeasurementForm(
-        request.POST if request.method == "POST" else None, instance=value)
-    if request.method == "POST" and form.is_valid():
-        try:
-            with transaction.atomic():
-                form.save()
-        except IntegrityError:
-            form.add_error(None, "Мерка на эту дату уже существует.")
-        else:
-            messages.success(request, "Изменения сохранены.")
-            return redirect(value)
-    return render(request, "measurements/form.html", {
-        "form": form, "title": "Редактировать мерку", "value": value,
     })
 
 

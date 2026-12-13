@@ -1,4 +1,7 @@
 from django.shortcuts import render
+from django.views.generic import TemplateView
+
+from sizesystem.mixins import DataMixin
 
 from django.db.models import Avg, Count, F, Max, Min, Q, Sum
 
@@ -8,9 +11,9 @@ from measurements.models import Measurement
 from parameters.models import Parameter
 
 
-def index(request):
-    """Главная страница."""
-    return render(request, "homepage/index.html")
+class HomeView(DataMixin, TemplateView):
+    template_name = "homepage/index.html"
+    title_page = "Главная — Учёт размеров одежды"
 
 
 def statistics(request):
