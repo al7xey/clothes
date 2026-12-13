@@ -1,5 +1,6 @@
 import pytest
-from django.contrib.auth.models import Group, User as AuthUser
+from django.contrib.auth.models import Group
+from homepage.models import User as AuthUser
 from django.core.management import call_command
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -28,9 +29,12 @@ def test_staff_group_can_view_but_cannot_add(client):
 def test_admin_pages_and_inline(client):
     user = AuthUser.objects.create_superuser("admin", password="testing12345")
     client.force_login(user)
-    for url in ("/admin/", "/admin/measurements/measurement/?q=Алексей",
-                "/admin/homepage/user/1/change/",
-                "/admin/items/item/1/change/"):
+    for url in (
+        "/admin/",
+        "/admin/measurements/measurement/?q=Алексей",
+        "/admin/homepage/user/1/change/",
+        "/admin/items/item/1/change/",
+    ):
         assert client.get(url).status_code == 200
 
 
@@ -45,8 +49,13 @@ def test_select_related_avoids_extra_queries():
 def test_cancelled_measurement_does_not_change_size():
     item = Item.objects.get(pk=1)
     expected = item.fit_status()
-    Measurement.objects.create(user_id=1, parameter_id=1, amount=85,
-                               value_date="2026-11-01", status="CANCELLED")
+    Measurement.objects.create(
+        user_id=1,
+        parameter_id=1,
+        amount=85,
+        value_date="2026-11-01",
+        status="CANCELLED",
+    )
     assert item.fit_status() == expected
     assert not Measurement.objects.active().filter(status="CANCELLED").exists()
 

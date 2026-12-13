@@ -9,3 +9,5 @@ _tools/
 db.sqlite3
 
 media/
+
+sent_emails/

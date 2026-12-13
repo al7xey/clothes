@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Проверка мерок{% endblock %}
+{% block content %}<h1>Проверка мерок</h1>
+<p>Доступ предоставлен по разрешению review_measurement.</p>
+<ul>{% for value in values %}<li>{{ value }} — {{ value.get_status_display }}</li>{% endfor %}</ul>
+{% endblock %}

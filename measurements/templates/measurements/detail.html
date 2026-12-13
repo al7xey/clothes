@@ -22,7 +22,7 @@
             {% endif %}
         </p>
         <a class="btn btn-primary" href="{% url 'measurements:edit' value.id %}">Редактировать</a>
-        {% if value.status != 'CANCELLED' %}<a class="btn btn-outline-danger" href="{% url 'measurements:cancel' value.id %}">Отменить мерку</a>{% endif %}
+        {% if value.status != 'CANCELLED' %}<a class="btn btn-outline-danger" href="{% url 'measurements:cancel_confirm' value.id %}">Отменить мерку</a>{% endif %}
         <a href="{% url 'measurements:list' %}" class="btn btn-outline-secondary">
             ← к списку мерок
         </a>

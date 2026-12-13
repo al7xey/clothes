@@ -6,9 +6,12 @@ from .models import Item
 class ItemForm(forms.ModelForm):
     class Meta:
         model = Item
-        fields = ("user", "name", "size", "image")
-        widgets = {"image": forms.ClearableFileInput(
-            attrs={"accept": "image/png,image/jpeg,image/webp"})}
+        fields = ("name", "size", "image")
+        widgets = {
+            "image": forms.ClearableFileInput(
+                attrs={"accept": "image/png,image/jpeg,image/webp"}
+            )
+        }
         help_texts = {"image": "PNG, JPEG или WebP, не больше 5 МБ."}
 
     def __init__(self, *args, **kwargs):
@@ -20,7 +23,8 @@ class ItemForm(forms.ModelForm):
         name = self.cleaned_data["name"].strip()
         if len(name) < 2:
             raise forms.ValidationError(
-                "Введите название хотя бы из двух букв.")
+                "Введите название хотя бы из двух букв."
+            )
         return name
 
     def clean_image(self):
@@ -28,7 +32,8 @@ class ItemForm(forms.ModelForm):
         if image and hasattr(image, "image"):
             if image.size > 5 * 1024 * 1024:
                 raise forms.ValidationError(
-                    "Размер файла не должен превышать 5 МБ.")
+                    "Размер файла не должен превышать 5 МБ."
+                )
             if image.image.format not in ("PNG", "JPEG", "WEBP"):
                 raise forms.ValidationError("Выберите PNG, JPEG или WebP.")
         return image

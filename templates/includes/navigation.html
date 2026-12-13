@@ -18,6 +18,12 @@
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'homepage:statistics' %}">Статистика</a>
             </li>
-        </ul>
+        {% if user.is_authenticated %}
+<li class="nav-item"><a class="nav-link" href="{% url 'users:profile' %}">{{ user.name|default:user.username }}</a></li>
+<li class="nav-item"><form method="post" action="{% url 'users:logout' %}">{% csrf_token %}<button class="btn nav-link">Выйти</button></form></li>
+{% else %}<li class="nav-item"><a class="nav-link" href="{% url 'users:login' %}">Войти</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'users:register' %}">Регистрация</a></li>{% endif %}
+{% if can_review_measurements %}<li class="nav-item"><a class="nav-link" href="{% url 'measurements:review' %}">Проверка мерок</a></li>{% endif %}
+</ul>
     </div>
 </nav>

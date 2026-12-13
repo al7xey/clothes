@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post">{% csrf_token %}
+{% include "includes/form_fields.html" %}
+<button class="btn btn-primary">Сохранить</button>
+</form>
+{% if request.resolver_match.url_name == 'login' %}
+<p><a href="{% url 'users:password_reset' %}">Забыли пароль?</a></p>
+<p><a href="{% url 'users:register' %}">Зарегистрироваться</a></p>
+{% endif %}
+{% endblock %}

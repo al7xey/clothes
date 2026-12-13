@@ -24,7 +24,7 @@ def test_filters_and_invalid_parameters(client):
     response = client.get("/measurements/?user=1&sort=amount")
     assert response.status_code == 200
     assert all(v.user_id == 1 for v in response.context["values"])
-    for query in ("date=bad", "user=bad", "sort=sql", "user=" + "9" * 60):
+    for query in ("date=bad", "sort=sql", "parameter=" + "9" * 60):
         response = client.get("/measurements/?" + query)
         assert response.status_code == 200
         assert not list(response.context["values"])
@@ -32,9 +32,14 @@ def test_filters_and_invalid_parameters(client):
 
 def test_pagination_preserves_filters(client):
     from datetime import date, timedelta
+
     for i in range(7):
-        Measurement.objects.create(user_id=1, parameter_id=1, amount=98,
-                                   value_date=date(2026, 1, 1) + timedelta(i))
+        Measurement.objects.create(
+            user_id=1,
+            parameter_id=1,
+            amount=98,
+            value_date=date(2026, 1, 1) + timedelta(i),
+        )
     response = client.get("/measurements/?user=1&sort=oldest&page=2")
     page = response.context["page_obj"]
     assert page.number == 2

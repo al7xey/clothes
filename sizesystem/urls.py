@@ -7,6 +7,7 @@ from django.urls import include, path
 from homepage.views import catch_all_404
 
 urlpatterns = [
+    path("users/", include("users.urls")),
     path("admin/", admin.site.urls),
     path("", include("homepage.urls")),
     path("parameters/", include("parameters.urls")),

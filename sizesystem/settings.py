@@ -15,7 +15,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Базовые настройки для разработки. Для рабочей среды настройте их отдельно.
 # В рабочей среде храните секретный ключ в безопасном месте.
-SECRET_KEY = "django-insecure-n8&2c$aj$9c+d%)ifxqf^3krqsecxz8h$sx*uckwnqy@ir+=0*"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "local-clothes-development-key")
 
 # Не включайте режим отладки в рабочей среде.
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
@@ -60,6 +60,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.request",
                 "homepage.context_processors.project_info",
+                "users.context_processors.access_info",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],
@@ -76,7 +77,7 @@ WSGI_APPLICATION = "sizesystem.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": os.environ.get("DJANGO_DB_PATH", BASE_DIR / "db.sqlite3"),
     }
 }
 
@@ -132,3 +133,11 @@ if DEBUG and os.environ.get("DJANGO_DEBUG_TOOLBAR") == "1":
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+AUTH_USER_MODEL = "homepage.User"
+LOGIN_URL = "users:login"
+LOGIN_REDIRECT_URL = "measurements:list"
+LOGOUT_REDIRECT_URL = "homepage:index"
+EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+EMAIL_FILE_PATH = BASE_DIR / "sent_emails"
+DEFAULT_FROM_EMAIL = "clothes@localhost"

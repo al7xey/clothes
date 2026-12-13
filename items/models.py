@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
@@ -7,18 +8,23 @@ from models.items import Item as SizeHelper
 
 
 class Item(models.Model):
-    image = models.ImageField("Фотография", upload_to="items/%Y/%m/",
-                              blank=True)
-    slug = models.SlugField("Адрес страницы", max_length=190, unique=True,
-                            blank=True, null=True)
+    image = models.ImageField(
+        "Фотография", upload_to="items/%Y/%m/", blank=True
+    )
+    slug = models.SlugField(
+        "Адрес страницы", max_length=190, unique=True, blank=True, null=True
+    )
 
     user = models.ForeignKey(
-        "homepage.User", on_delete=models.PROTECT,
-        related_name="items", verbose_name="Владелец",
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="items",
+        verbose_name="Владелец",
     )
     name = models.CharField("Название", max_length=150)
     size = models.CharField(
-        "Размер", max_length=3,
+        "Размер",
+        max_length=3,
         choices=[(s, s) for s in ("XS", "S", "M", "L", "XL", "XXL")],
     )
 
@@ -41,9 +47,12 @@ class Item(models.Model):
 
     def fit_status(self):
         # При одинаковой дате выбираем последнюю добавленную мерку.
-        chest = self.user.measurements.active().filter(
-            parameter_id=1).order_by(
-            "-value_date", "-id").first()
+        chest = (
+            self.user.measurements.active()
+            .filter(parameter_id=1)
+            .order_by("-value_date", "-id")
+            .first()
+        )
         if chest is None:
             return None
         return SizeHelper.recommend_size(chest.amount) == self.size

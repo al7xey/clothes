@@ -3,7 +3,7 @@
 {% block content %}
 <h1>Отменить мерку №{{ value.id }}?</h1>
 <p>{{ value }}. Запись останется в истории, но перестанет влиять на подбор размера.</p>
-<form method="post">{% csrf_token %}
+<form method="post" action="{% url 'measurements:cancel' value.id %}">{% csrf_token %}
     <button class="btn btn-danger">Подтвердить отмену</button>
     <a class="btn btn-outline-secondary" href="{{ value.get_absolute_url }}">Вернуться</a>
 </form>
