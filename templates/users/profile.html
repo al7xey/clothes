@@ -1,8 +1,14 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}<h1>Профиль</h1>
-<p>Логин: {{ user.username }}</p><p>Имя: {{ user.name }}</p>
-<p>Почта: {{ user.email }}</p>
+<div class="card card-body form-card profile-card">
+<dl class="profile-details">
+<div><dt>Логин</dt><dd>{{ user.username }}</dd></div>
+<div><dt>Имя</dt><dd>{{ user.name|default:"Не указано" }}</dd></div>
+<div><dt>Почта</dt><dd>{{ user.email }}</dd></div>
+</dl>
+<div class="action-row">
 <a class="btn btn-primary" href="{% url 'users:profile_edit' %}">Изменить профиль</a>
 <a class="btn btn-outline-secondary" href="{% url 'users:password_change' %}">Сменить пароль</a>
+</div></div>
 {% endblock %}
