@@ -1,4 +1,7 @@
 body {
+    color: #263445;
+    font-size: 1.05rem;
+    line-height: 1.6;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -7,10 +10,57 @@ body {
 
 main {
     flex: 1;
+    padding-bottom: 3rem;
 }
+
+h1 { margin-bottom: 1.4rem; font-weight: 650; letter-spacing: -0.025em; }
+h2 { margin-top: 1.5rem; margin-bottom: 1rem; }
+a { text-underline-offset: 3px; }
+.navbar { padding-block: 0.8rem; box-shadow: 0 2px 8px #17253618; }
+.navbar-brand { font-size: 1.4rem; font-weight: 600; }
+.navbar-nav { gap: 0.2rem; }
+.navbar .nav-link { padding: 0.6rem 0.8rem; border-radius: 0.5rem; color: #d3dae2; }
+.navbar .nav-link:hover, .navbar .nav-link:focus-visible { color: #fff; background: #ffffff12; }
+.btn { min-height: 44px; padding: 0.6rem 1.1rem; font-size: 1rem; border-radius: 0.55rem; font-weight: 500; }
+.btn:focus-visible, a:focus-visible { outline: 3px solid #86b7fe; outline-offset: 3px; }
+.card { border-color: #e0e5ec; border-radius: 0.85rem; box-shadow: 0 4px 18px #26344508; }
+.card-body { padding: 1.6rem; }
+.form-field > label, form label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+form input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+form select, form textarea {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 0.65rem 0.85rem;
+    font: inherit;
+    color: #263445;
+    background-color: #fff;
+    border: 1px solid #bac5d2;
+    border-radius: 0.5rem;
+}
+form textarea { min-height: 110px; }
+form input:focus, form select:focus, form textarea:focus {
+    border-color: #528df0;
+    outline: 0;
+    box-shadow: 0 0 0 3px #0d6efd22;
+}
+form input[aria-invalid="true"], form select[aria-invalid="true"] { border-color: #dc3545; }
+.form-text { margin-top: 0.5rem; font-size: 0.9rem; line-height: 1.5; }
+.form-text ul { padding-left: 1.25rem; margin-bottom: 0; }
+.auth-form { max-width: 580px; }
+.auth-form > .btn { align-self: flex-start; }
+.auth-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin-top: 1.25rem; }
+.list-group { border-radius: 0.75rem; overflow: hidden; }
+.list-group-item { padding: 1rem 1.25rem; border-color: #e0e5ec; }
+.table > :not(caption) > * > * { padding: 0.85rem 1rem; }
+.table { background-color: #fff; }
+.page-link { min-width: 44px; min-height: 44px; text-align: center; padding: 0.55rem 0.8rem; }
+.alert { border-radius: 0.65rem; }
 
 .site-footer {
     border-top: 1px solid #dee2e6;
+    background: #fff;
+    font-size: 0.95rem;
 }
 
 .size-badge {
@@ -23,6 +73,10 @@ main {
 label { margin-bottom: 0.3rem; }
 .errorlist { padding-left: 1.2rem; margin-bottom: 0; }
 @media (max-width: 575px) {
+    .card-body { padding: 1.1rem; }
+    .navbar .nav-link { padding: 0.55rem 0.65rem; }
+    .navbar-nav { width: 100%; }
+    main > .btn { margin: 0.3rem 0.25rem !important; }
     .navbar > .container { flex-wrap: wrap; }
     .navbar-nav { flex-wrap: wrap; }
     .display-4 { font-size: 2rem; }
