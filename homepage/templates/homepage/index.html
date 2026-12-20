@@ -3,11 +3,17 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-<h1 class="display-4">Система учета размеров одежды</h1>
-<p class="lead">Учет мерок пользователей и подбор размера вещей.</p>
-<p>Основные разделы:</p>
-<a href="{% url 'parameters:list' %}" class="btn btn-primary me-2">Параметры</a>
-<a href="{% url 'measurements:list' %}" class="btn btn-secondary me-2">Мерки</a>
-<a href="{% url 'items:list' %}" class="btn btn-success">Вещи</a>
-<a href="{% url 'homepage:statistics' %}" class="btn btn-outline-dark ms-2">Статистика</a>
+<section class="home-intro">
+    <p class="eyebrow">Ваш гардероб в цифрах</p>
+    <h1 class="display-4">Система учета размеров одежды</h1>
+    <p class="lead">Сохраняйте мерки, следите за изменениями и проверяйте размер вещей.</p>
+    <a href="{% url 'measurements:create' %}" class="btn btn-primary">Добавить мерку</a>
+</section>
+<h2 class="h4">Основные разделы</h2>
+<div class="section-grid">
+    <a class="section-card" href="{% url 'parameters:list' %}"><span class="section-number">01</span><h3>Параметры</h3><p>Диапазоны и единицы измерения.</p><span class="section-link">Открыть справочник &rarr;</span></a>
+    <a class="section-card" href="{% url 'measurements:list' %}"><span class="section-number">02</span><h3>Мерки</h3><p>Ваши измерения и история изменений.</p><span class="section-link">Посмотреть мерки &rarr;</span></a>
+    <a class="section-card" href="{% url 'items:list' %}"><span class="section-number">03</span><h3>Вещи</h3><p>Одежда, фотографии и проверка размера.</p><span class="section-link">Перейти к вещам &rarr;</span></a>
+    <a class="section-card" href="{% url 'homepage:statistics' %}"><span class="section-number">04</span><h3>Статистика</h3><p>Сводка по меркам и вашему гардеробу.</p><span class="section-link">Открыть сводку &rarr;</span></a>
+</div>
 {% endblock %}
