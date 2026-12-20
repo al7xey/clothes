@@ -2,12 +2,12 @@
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
 <h1>{{ title }}</h1>
-<form method="post">{% csrf_token %}
+<form method="post" class="card card-body form-card auth-form">{% csrf_token %}
 {% include "includes/form_fields.html" %}
-<button class="btn btn-primary">Сохранить</button>
+<div><button class="btn btn-primary" type="submit">{% if request.resolver_match.url_name == 'login' %}Войти{% elif request.resolver_match.url_name == 'register' %}Зарегистрироваться{% elif request.resolver_match.url_name == 'password_reset' %}Отправить ссылку{% else %}Сохранить{% endif %}</button></div>
 </form>
 {% if request.resolver_match.url_name == 'login' %}
-<p><a href="{% url 'users:password_reset' %}">Забыли пароль?</a></p>
-<p><a href="{% url 'users:register' %}">Зарегистрироваться</a></p>
+<div class="auth-links"><a href="{% url 'users:password_reset' %}">Забыли пароль?</a>
+<a href="{% url 'users:register' %}">Зарегистрироваться</a></div>
 {% endif %}
 {% endblock %}
